@@ -24,7 +24,9 @@ export class LocalRecordRepository {
   save(snapshot) { this.storage.setItem(STORAGE_KEY, this.serialize(snapshot)); }
   serialize(snapshot) {
     const data = new RecordStore(this.seedItems, snapshot).snapshot();
-    return JSON.stringify({schemaVersion: 3, ...data}, null, 2);
+    const text = JSON.stringify({schemaVersion: 3, ...data}, null, 2);
+    if (new TextEncoder().encode(text).length > MAX_BACKUP_BYTES) throw new Error('记录与封面超过5MB，请减少上传封面或改用图片链接后再保存');
+    return text;
   }
   parse(text) {
     if (typeof text !== 'string' || new TextEncoder().encode(text).length > MAX_BACKUP_BYTES) throw new Error('备份不得超过 5 MB');

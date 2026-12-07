@@ -3,6 +3,7 @@ import {installExperienceUI} from './experience-ui.js';
 import {installCsvUI} from './import-ui.js';
 import {createDemoSnapshot} from './demo.js';
 import {enrichMissingArtwork} from './artwork.js';
+import {installMonthlyUI} from './monthly-ui.js';
 import {MediaItem,MediaRecord,ExperienceEvent,RecordStore} from './domain.js';
 import {LocalRecordRepository} from './repository.js';
 import {RecommendationService,TagRecommendationStrategy,DiverseRecommendationStrategy} from './strategies.js';
@@ -22,12 +23,14 @@ export class AppController {
     this.timeline=new TimelineView($('#timeline-list'),this.items,id=>this.openRecord(id));
     this.persistence=new PersistenceObserver(this.repository,error=>{this.storageError=error;$('#storage-warning').hidden=!error;});
     installExperienceUI(this);installCsvUI(this);
-    this.calendar=new CalendarController($('#calendar-root'),{onOpenEvent:id=>this.openExperience(id),onAddEvent:()=>this.openExperience(),onImport:()=>this.openCsvImport()});
+    this.calendar=new CalendarController($('#calendar-root'),{onOpenEvent:id=>this.openMemory(id),onAddEvent:()=>this.openExperience(),onImport:()=>this.openCsvImport()});
+    this.monthly=installMonthlyUI(this);
     this.store.subscribe(this.stats);this.store.subscribe(this.timeline);this.store.subscribe(this.persistence);
-    this.store.subscribe(this.calendar.calendarView);this.store.subscribe(this.calendar.timelineView);this.store.subscribe(this);
+    this.store.subscribe(this.calendar.calendarView);this.store.subscribe(this.calendar.timelineView);this.store.subscribe(this);this.store.subscribe(this.monthly);
     snapshot=this.store.snapshot();this.stats.update(snapshot);this.timeline.update(snapshot);this.calendar.refresh(snapshot);this.calendar.activate();
     this.bind();this.update(snapshot);this.bindGestures();window.lucide.createIcons();
     if(artwork.updatedItems)this.persistence.update(this.store.snapshot());
+    requestAnimationFrame(()=>{if(this.view==='calendar')this.monthly.open();});
     document.addEventListener('error',event=>{
       const img=event.target;if(!(img instanceof HTMLImageElement)||img.dataset.failed||img.closest('.calendar-cover'))return;
       img.dataset.failed='true';const fallback=document.createElement('span');fallback.className='cover-fallback';
@@ -75,7 +78,7 @@ export class AppController {
     $('#memory-byline').textContent=item?`${item.title} · ${latest.experiencedAt||'日期未知'}`:'把感动留下，把日子记住。';
     this.render();
   }
-  setView(view){this.view=view;if(view==='calendar')this.calendar.activate();this.render();}
+  setView(view){if(view!=='calendar')this.monthly?.leave();this.view=view;if(view==='calendar')this.calendar.activate();this.render();if(view==='calendar')this.monthly?.open();}
   resetQueue(){this.skipped.clear();this.history.length=0;}
   filteredItems(){const query=this.query.trim().toLowerCase();return this.items.filter(item=>(this.type==='all'||item.type===this.type)&&`${item.title} ${item.original} ${item.creator} ${item.tags.join(' ')}`.toLowerCase().includes(query));}
   render(){

@@ -129,6 +129,10 @@ export class CalendarController {
     firstDay(Number(year), Number(month));
     this.year = Number(year); this.month = Number(month); this.highlightedId = null;
     this.render();
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches && typeof this.grid.animate === 'function') {
+      this.monthAnimation?.cancel();
+      this.monthAnimation = this.grid.animate([{opacity:.35,transform:'translateY(7px)'},{opacity:1,transform:'none'}],{duration:220,easing:'ease-out'});
+    }
   }
   stepMonth(delta) {
     const index = (this.year - 1) * 12 + this.month - 1 + delta;
@@ -210,5 +214,6 @@ export class CalendarController {
     this.updateSummary();
     this.calendarView.render(); this.timelineView.render();
     if (this.dayDialog.open) this.renderDayList(this.dayDialog.dataset.date);
+    this.onSelectionChange?.();
   }
 }

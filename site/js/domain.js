@@ -1,3 +1,4 @@
+import {normalizePresentation} from './presentation.js';
 const TYPES = ['movie', 'book', 'music'];
 const STATUSES = ['wish', 'doing', 'done'];
 const now = () => new Date().toISOString();
@@ -56,13 +57,14 @@ export function validateCover(value = '') {
 }
 
 export class MediaItem {
-  constructor({id, title, original = '', type, subtype = '', creator = '', year = null, tags = [], cover = '', description = '', doubanUrl = ''} = {}) {
+  constructor({id, title, original = '', type, subtype = '', creator = '', year = null, tags = [], cover = '', description = '', doubanUrl = '', presentation} = {}) {
     text(id, '作品编号', 200, true); text(title, '作品名', 300, true);
     if (!TYPES.includes(type)) throw new Error('作品类型必须为书籍、影视或音乐');
     text(original, '原名', 300); text(subtype, '子类型', 100); text(creator, '创作者', 300); text(description, '作品介绍', 5000);
     if (year !== null && (!Number.isInteger(year) || year < 0 || year > 9999)) throw new Error('作品年份无效');
     if (!Array.isArray(tags) || tags.length > 100 || tags.some(tag => typeof tag !== 'string' || tag.length > 100)) throw new Error('作品标签无效');
     Object.assign(this, {id, title, original, type, subtype, creator, year, tags: Object.freeze([...tags]), cover: validateCover(cover), description, doubanUrl: canonicalDoubanUrl(doubanUrl, type)});
+    if (presentation !== undefined) this.presentation = normalizePresentation(presentation);
     Object.freeze(this);
   }
 }
@@ -118,6 +120,15 @@ export class RecordStore extends RecordSubject {
   snapshot() { return Object.freeze({items: this.items, records: this.all(), events: this.allEvents()}); }
   get(itemId) { return this.records.get(itemId) || null; }
   getEvent(id) { return this.events.get(id) || null; }
+  setPresentation(itemId, presentation) {
+    const index = this.items.findIndex(item => item.id === itemId);
+    if (index < 0) throw new Error('作品不存在');
+    const items = [...this.items];
+    items[index] = new MediaItem({...items[index], presentation});
+    this.items = Object.freeze(items);
+    this.notify(this.snapshot(), {type: 'presentation', itemId});
+    return items[index];
+  }
   validate(record) {
     const value = record instanceof MediaRecord ? record : new MediaRecord(record);
     if (!this.itemIds.has(value.itemId)) throw new Error('记录中含有未知作品');
