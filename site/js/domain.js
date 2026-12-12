@@ -57,7 +57,7 @@ export function validateCover(value = '') {
 }
 
 export class MediaItem {
-  constructor({id, title, original = '', type, subtype = '', creator = '', year = null, tags = [], cover = '', description = '', doubanUrl = '', presentation} = {}) {
+  constructor({id, title, original = '', type, subtype = '', creator = '', year = null, tags = [], cover = '', description = '', doubanUrl = '', presentation,catalogUrl} = {}) {
     text(id, '作品编号', 200, true); text(title, '作品名', 300, true);
     if (!TYPES.includes(type)) throw new Error('作品类型必须为书籍、影视或音乐');
     text(original, '原名', 300); text(subtype, '子类型', 100); text(creator, '创作者', 300); text(description, '作品介绍', 5000);
@@ -65,6 +65,11 @@ export class MediaItem {
     if (!Array.isArray(tags) || tags.length > 100 || tags.some(tag => typeof tag !== 'string' || tag.length > 100)) throw new Error('作品标签无效');
     Object.assign(this, {id, title, original, type, subtype, creator, year, tags: Object.freeze([...tags]), cover: validateCover(cover), description, doubanUrl: canonicalDoubanUrl(doubanUrl, type)});
     if (presentation !== undefined) this.presentation = normalizePresentation(presentation);
+    if(catalogUrl!==undefined){
+      let url;try{url=new URL(catalogUrl);}catch{throw new Error('资料来源网址无效');}
+      if(url.protocol!=='https:'||url.username||url.password||catalogUrl.length>2048)throw new Error('资料来源网址无效');
+      this.catalogUrl=url.href;
+    }
     Object.freeze(this);
   }
 }

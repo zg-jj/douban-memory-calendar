@@ -426,8 +426,11 @@ export function installMonthlyUI(app) {
   app.openMemory = openMemory;
   const originalOpenRecord = app.openRecord.bind(app);
   app.openRecord = id => { stopPreview(true); originalOpenRecord(id); };
-  $('#detail').insertAdjacentHTML('afterend','<button type="button" id="record-media-settings" class="record-media-settings">为这部作品设置声音、摘句与视频 ↗</button>');
-  $('#record-media-settings').addEventListener('click', () => { if (app.currentItem) openSettings(app.currentItem.id); });
+  const recordDetail = $('#detail');
+  if (recordDetail) {
+    recordDetail.insertAdjacentHTML('afterend','<button type="button" id="record-media-settings" class="record-media-settings">为这部作品设置声音、摘句与视频 ↗</button>');
+    $('#record-media-settings').addEventListener('click', () => { if (app.currentItem) openSettings(app.currentItem.id); });
+  }
   app.calendar.element.querySelector('.calendar-actions').insertAdjacentHTML('afterbegin','<button type="button" id="open-monthly" class="calendar-action">本月回忆 ✧</button>');
   $('#open-monthly').addEventListener('click', openGallery);
 
