@@ -9,43 +9,43 @@ const stars = rating => rating ? '★'.repeat(rating) + '☆'.repeat(5 - rating)
 export function installMonthlyUI(app) {
   document.body.insertAdjacentHTML('beforeend', `
     <dialog id="monthly-dialog" class="monthly-dialog" aria-labelledby="monthly-title">
-      <header class="mm-header"><div><p class="mm-kicker">A MONTH TO REMEMBER</p><h2 id="monthly-title"></h2><p id="monthly-description"></p></div>
-        <div class="mm-actions"><button type="button" id="monthly-sound" aria-pressed="false">开启声音</button><button type="button" id="monthly-close" class="mm-primary">查看月历 <span aria-hidden="true">↗</span></button></div></header>
+      <header class="mm-header"><div><h2 id="monthly-title">本月回忆</h2><p id="monthly-description"></p></div>
+        <div class="mm-actions"><button type="button" id="monthly-sound" aria-pressed="false" aria-label="开启声音" title="开启声音"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path class="mm-sound-on" d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/><path class="mm-sound-off" d="m16 9 5 6m0-6-5 6"/></svg></button><button type="button" id="monthly-close" class="mm-primary">查看月历 <span aria-hidden="true">↗</span></button></div></header>
       <div class="mm-toolbar"><div class="mm-month-controls"><button type="button" id="monthly-prev" aria-label="回顾上个月">‹</button><span id="monthly-month"></span><button type="button" id="monthly-next" aria-label="回顾下个月">›</button></div>
         <div class="mm-type-filters" role="group" aria-label="月度回忆类型"><button type="button" data-mm-type="book" aria-pressed="true">书籍</button><button type="button" data-mm-type="movie" aria-pressed="true">影视</button><button type="button" data-mm-type="music" aria-pressed="true">音乐</button></div>
         <div class="mm-zoom"><button type="button" id="monthly-zoom-out" aria-label="缩小封面画布">−</button><button type="button" id="monthly-fit">全部入镜</button><button type="button" id="monthly-zoom-in" aria-label="放大封面画布">＋</button></div></div>
-      <div id="monthly-viewport" class="mm-viewport" tabindex="0" aria-label="本月封面画布，可滚动浏览，或用方向键移动"><div id="monthly-spacer"><div id="monthly-world" class="mm-world"></div></div><blockquote id="monthly-floating-quote" class="mm-floating-quote" aria-hidden="true" hidden></blockquote></div>
-      <section id="monthly-preview" class="mm-preview" aria-label="作品预览"><div class="mm-preview-heading"><p id="monthly-preview-title">让鼠标在封面间停留</p><button type="button" id="monthly-open-memory" hidden>查看回忆 ↗</button></div><blockquote id="monthly-quote" hidden></blockquote><p id="monthly-preview-copy">点开一张封面，看看那时的自己。</p></section>
-      <footer class="mm-footer"><span>悬停聆听或阅读 · 点击展开回忆</span><span id="monthly-audio-status" role="status">声音已关闭</span></footer>
+      <div class="mm-stage"><div id="monthly-viewport" class="mm-viewport" tabindex="0" aria-label="本月封面画布，可滚动浏览，或用方向键移动"><div id="monthly-spacer"><div id="monthly-world" class="mm-world"></div></div></div>
+      <section id="monthly-preview" class="mm-preview" aria-label="作品预览" hidden><div class="mm-preview-heading"><p id="monthly-preview-title"></p><button type="button" id="monthly-open-memory">查看回忆 ↗</button><button type="button" id="monthly-clear-preview" aria-label="关闭作品预览">×</button></div><blockquote id="monthly-quote" hidden></blockquote><p id="monthly-preview-copy" hidden></p></section></div>
+      <span id="monthly-audio-status" class="sr-only" role="status"></span>
     </dialog>
     <dialog id="memory-dialog" class="memory-dialog" aria-labelledby="memory-title"><button type="button" id="memory-close" class="mm-close" aria-label="关闭回忆">×</button><div id="memory-content"></div></dialog>
     <dialog id="media-settings-dialog" class="media-settings-dialog" aria-labelledby="media-settings-title">
-      <button type="button" id="media-settings-close" class="mm-close" aria-label="关闭作品设置">×</button><p class="mm-kicker">THE SOUND & WORDS OF A WORK</p><h2 id="media-settings-title">作品的声音与文字</h2>
-      <p class="media-settings-intro">这份设置跟随作品，在每个月复用。日期、评分和记忆分别保存在每次体验里。</p>
+      <button type="button" id="media-settings-close" class="mm-close" aria-label="关闭作品设置">×</button><h2 id="media-settings-title">作品设置</h2>
       <form id="media-settings-form"><fieldset><legend>关联视频</legend>
-        <label>B站视频链接<input id="media-video-url" type="text" maxlength="3000" placeholder="粘贴 https://www.bilibili.com/video/BV… 或分享文本"></label>
-        <label>视频标题<input id="media-video-title" maxlength="300" placeholder="给这段视频取个名字"></label>
-        <label>视频封面图片网址<input id="media-video-poster" type="url" placeholder="https://…"></label>
+        <label>B站链接<input id="media-video-url" type="text" maxlength="3000" placeholder="链接或 BV 号"></label>
+        <details id="media-video-details" class="compact-details"><summary>封面与标题</summary><label>标题<input id="media-video-title" maxlength="300"></label>
+        <label>封面地址<input id="media-video-poster" type="url" placeholder="https://…"></label>
         <div class="media-upload-row"><label class="mm-upload">上传封面<input id="media-poster-file" type="file" accept="image/jpeg,image/png,image/webp" hidden></label><button type="button" id="media-poster-remove">移除封面</button><span id="media-poster-status"></span></div>
-        <img id="media-poster-preview" class="media-poster-preview" alt="关联视频封面预览" hidden>
-        <button type="button" id="media-video-preview">在此预览播放器</button><div id="media-settings-player" class="mm-video-player" hidden></div>
-      </fieldset><fieldset><legend>悬停时的声音</legend>
-        <label>配乐候选<select id="media-audio-candidate"><option value="">自行填写或暂不选择</option></select></label>
-        <label>音频地址<input id="media-audio-url" type="text" placeholder="可直接播放的 HTTPS 音频地址"></label><label>曲名与演奏者<input id="media-audio-title" maxlength="300" placeholder="选一段属于这部作品的旋律"></label>
-        <p id="media-audio-source" class="media-source"></p><button type="button" id="media-audio-preview">试听所选音源</button><button type="button" id="media-audio-stop">停止试听</button><p id="media-audio-feedback" class="media-source" role="status"></p>
-      </fieldset><fieldset><legend>喜欢的句子</legend>
-        <label>摘句候选<select id="media-quote-candidate"><option value="">自己填写喜欢的句子</option></select></label>
-        <label>句子<textarea id="media-quote-text" maxlength="1000" rows="3" placeholder="写下一句你愿意再次读到的话"></textarea></label><label>出处或版本<input id="media-quote-source" maxlength="300" placeholder="作品、译者或页码（选填）"></label>
-      </fieldset><p id="media-settings-error" class="error" role="alert"></p><div class="mm-settings-bottom"><button type="button" id="media-settings-cancel">取消</button><button type="submit" id="media-settings-save" class="mm-primary">保存作品设置</button></div></form>
+        <img id="media-poster-preview" class="media-poster-preview" alt="关联视频封面预览" hidden></details>
+        <button type="button" id="media-video-preview">预览视频</button><div id="media-settings-player" class="mm-video-player" hidden></div>
+      </fieldset><fieldset><legend>配乐</legend>
+        <label>候选<select id="media-audio-candidate"><option value="">自行填写</option></select></label>
+        <label>音频地址<input id="media-audio-url" type="text" placeholder="HTTPS 音频链接"></label><details id="media-audio-details" class="compact-details"><summary>曲名与来源</summary><label>曲名与演奏者<input id="media-audio-title" maxlength="300"></label>
+        <p id="media-audio-source" class="media-source"></p></details><div class="media-inline-actions"><button type="button" id="media-audio-preview">试听</button><button type="button" id="media-audio-stop">停止</button></div><p id="media-audio-feedback" class="media-source" role="status"></p>
+      </fieldset><fieldset><legend>摘句</legend>
+        <label>候选<select id="media-quote-candidate"><option value="">自行填写</option></select></label>
+        <label>句子<textarea id="media-quote-text" maxlength="1000" rows="3"></textarea></label><details id="media-quote-details" class="compact-details"><summary>出处与版本</summary><label>出处<input id="media-quote-source" maxlength="300"></label></details>
+      </fieldset><p id="media-settings-error" class="error" role="alert"></p><div class="mm-settings-bottom"><button type="button" id="media-settings-cancel">取消</button><button type="submit" id="media-settings-save" class="mm-primary">保存</button></div></form>
     </dialog>`);
 
   const $ = selector => document.querySelector(selector);
   const gallery = $('#monthly-dialog'), memory = $('#memory-dialog'), settings = $('#media-settings-dialog');
-  const viewport = $('#monthly-viewport'), world = $('#monthly-world'), spacer = $('#monthly-spacer'), floatingQuote = $('#monthly-floating-quote');
+  const viewport = $('#monthly-viewport'), world = $('#monthly-world'), spacer = $('#monthly-spacer');
   const motion = matchMedia('(prefers-reduced-motion: reduce)'), coarse = matchMedia('(hover: none)');
   const audio = createPreviewAudio({onStatus: text => {
     $('#monthly-audio-status').textContent = text;
     if (settings.open) $('#media-audio-feedback').textContent = text;
+    if (/不可用|未能/.test(text) && selectedItemId) { $('#monthly-preview-copy').textContent = '试听暂不可用'; $('#monthly-preview-copy').hidden = false; }
   }});
   let groups = [], selectedItemId = null, eventId = null, origin = null, settingsItemId = null;
   let snapshot = app.store.snapshot(), gallerySignature = '', detailSignature = '', scale = 1, fitScale = 1, fitMode = true;
@@ -60,7 +60,8 @@ export function installMonthlyUI(app) {
   const unloadPlayer = container => { container?.querySelectorAll('iframe').forEach(frame => { frame.src = 'about:blank'; frame.remove(); }); };
   const stopPreview = (immediate = false) => { clearTimeout(hoverTimer); previewGeneration++; audio.stop(immediate); };
   const soundButton = () => {
-    $('#monthly-sound').textContent = audio.enabled ? '声音已开启' : '开启声音';
+    $('#monthly-sound').setAttribute('aria-label', audio.enabled ? '关闭声音' : '开启声音');
+    $('#monthly-sound').title = audio.enabled ? '关闭声音' : '开启声音';
     $('#monthly-sound').setAttribute('aria-pressed', String(audio.enabled));
     if (!audio.enabled) $('#monthly-audio-status').textContent = '声音已关闭';
   };
@@ -81,16 +82,17 @@ export function installMonthlyUI(app) {
   function clearSelection() {
     stopPreview(); selectedItemId = null;
     world.querySelectorAll('.is-selected').forEach(node => node.classList.remove('is-selected'));
-    $('#monthly-preview-title').textContent = '让鼠标在封面间停留';
-    $('#monthly-preview-copy').textContent = '点开一张封面，看看那时的自己。';
-    $('#monthly-quote').hidden = true; floatingQuote.hidden = true; $('#monthly-open-memory').hidden = true;
+    $('#monthly-preview').hidden = true;
+    $('#monthly-preview-title').textContent = '';
+    $('#monthly-preview-copy').textContent = ''; $('#monthly-preview-copy').hidden = true;
+    $('#monthly-quote').hidden = true; $('#monthly-open-memory').hidden = true;
   }
   function renderGallery(force = false) {
     if (!gallery.open) return;
     groups = monthlyWorks(app.calendar.selection);
     const signature = JSON.stringify([app.calendar.year, app.calendar.month, [...app.calendar.types], app.calendar.query, groups]);
-    $('#monthly-title').textContent = `${app.calendar.month}月，留在这里的相遇`;
-    $('#monthly-description').textContent = `${groups.length} 部作品，${groups.reduce((sum, group) => sum + group.events.length, 0)} 次体验${app.calendar.query ? ` · 搜索“${app.calendar.query}”` : ''}${snapshot.events.some(event => event.memory.startsWith('示例｜')) ? ' · 示例记录' : ''}`;
+    $('#monthly-title').textContent = '本月回忆';
+    $('#monthly-description').textContent = `${groups.length} 部作品 · ${groups.reduce((sum, group) => sum + group.events.length, 0)} 次体验${app.calendar.query ? ` · “${app.calendar.query}”` : ''}${snapshot.events.some(event => event.memory.startsWith('示例｜')) ? ' · 示例记录' : ''}`;
     $('#monthly-month').textContent = `${app.calendar.year} 年 ${app.calendar.month} 月`;
     $('#monthly-prev').disabled = app.calendar.year === 1 && app.calendar.month === 1;
     $('#monthly-next').disabled = app.calendar.year === 9999 && app.calendar.month === 12;
@@ -104,7 +106,7 @@ export function installMonthlyUI(app) {
     world.innerHTML = groups.length ? groups.map(({item, events}, index) => {
       const p = layout.photos[index];
       return `<div class="mm-photo-anchor" style="left:${p.x}px;top:${p.y}px;width:${p.width}px;--tilt:${p.rotation}deg;--drift-delay:${p.delay}s;--drift-duration:${p.duration}s"><button type="button" class="mm-photo" data-mm-item="${h(item.id)}" title="${h(item.title)} · ${events.length}次体验" aria-label="${h(item.title)}，${events.length}次体验，查看回忆">${coverHtml(item)}<span class="mm-photo-caption"><span>${h(item.title)}</span><small>${typeLabel[item.type]}${events.length > 1 ? ` · ${events.length} 次` : ''}</small></span></button></div>`;
-    }).join('') : `<div class="mm-empty"><p class="mm-empty-mark" aria-hidden="true">✧</p><h3>这个月，还留着一片空白</h3><p>${app.calendar.types.size ? '换一个月份，或留下新的书影音体验。' : '选中书籍、影视或音乐，再看看那些时光。'}</p><button type="button" data-mm-add>记录一次体验</button><button type="button" data-mm-import>导入记录</button></div>`;
+    }).join('') : `<div class="mm-empty"><p class="mm-empty-mark" aria-hidden="true">✧</p><h3>${app.calendar.types.size ? '本月暂无记录' : '请选择作品类型'}</h3>${app.calendar.types.size ? '<button type="button" data-mm-add>＋ 添加记录</button>' : '<button type="button" data-mm-all>显示全部</button>'}</div>`;
     clearSelection();
     if (changed || fitMode) requestAnimationFrame(() => { if (gallery.open) fit(); });
     else setScale(scale);
@@ -116,31 +118,18 @@ export function installMonthlyUI(app) {
     selectedItemId = itemId;
     world.querySelectorAll('[data-mm-item]').forEach(button => button.classList.toggle('is-selected', button.dataset.mmItem === itemId));
     const {item, events} = group, prefs = resolvePresentation(item);
+    $('#monthly-preview').hidden = false;
     $('#monthly-preview-title').textContent = `${item.title} · ${events.length} 次体验`;
     $('#monthly-open-memory').hidden = false;
     const quote = $('#monthly-quote');
-    quote.replaceChildren(); quote.hidden = !prefs.quote;
-    floatingQuote.hidden = true;
-    if (prefs.quote) {
+    quote.replaceChildren(); quote.hidden = !prefs.quote || item.type !== 'book';
+    if (prefs.quote && item.type === 'book') {
       const text = document.createElement('p'); text.textContent = prefs.quote; quote.append(text);
       if (prefs.quoteSource) { const cite = document.createElement('cite'); cite.textContent = prefs.quoteSource; quote.append(cite); }
       animate(quote, [{opacity: 0, transform: 'translateY(7px)'}, {opacity: 1, transform: 'translateY(0)'}]);
-      if (!coarse.matches) {
-        floatingQuote.replaceChildren(...[...quote.children].map(node=>node.cloneNode(true)));
-        floatingQuote.hidden = false;
-        const button = [...world.querySelectorAll('[data-mm-item]')].find(node=>node.dataset.mmItem===itemId);
-        const a = button?.getBoundingClientRect(), b = viewport.getBoundingClientRect();
-        if (a) {
-          const w = Math.min(280, viewport.clientWidth - 24); floatingQuote.style.width = `${w}px`;
-          const left = a.right - b.left + 17 + w < viewport.clientWidth ? a.right - b.left + 17 : a.left - b.left - w - 17;
-          const top = Math.max(12,Math.min(viewport.clientHeight-floatingQuote.offsetHeight-12,a.top-b.top+15));
-          floatingQuote.style.left = `${viewport.scrollLeft+Math.max(12,left)}px`; floatingQuote.style.top = `${viewport.scrollTop+top}px`;
-        }
-      }
     }
-    $('#monthly-preview-copy').textContent = item.type === 'book'
-      ? prefs.quote ? '属于这本书，也属于那时的你。' : '还没有选定摘句，点开回忆可以添加。'
-      : prefs.audioUrl ? `${prefs.audioTitle || '已配置试听'}${audio.enabled ? '' : ' · 点击“开启声音”聆听'}` : '还没有选定配乐，点开回忆可以挑选。';
+    $('#monthly-preview-copy').textContent = item.type !== 'book' && prefs.audioUrl ? prefs.audioTitle : '';
+    $('#monthly-preview-copy').hidden = !$('#monthly-preview-copy').textContent;
     if (canPlay && !memory.open && !settings.open) hoverTimer = setTimeout(() => {
       if (generation !== previewGeneration || selectedItemId !== itemId || !gallery.open) return;
       if (item.type !== 'book' && prefs.audioUrl) audio.play(prefs.audioUrl, prefs.audioTitle);
@@ -176,20 +165,18 @@ export function installMonthlyUI(app) {
     const prefs = resolvePresentation(item), signature = JSON.stringify([item, event, events]);
     if (!force && signature === detailSignature) return;
     detailSignature = signature; unloadPlayer($('#memory-content'));
-    $('#memory-content').innerHTML = `<div class="memory-layout"><div class="memory-cover-column">${coverHtml(item, 'memory-cover')}<p>${h(typeName(item))}${item.creator ? ` · ${h(item.creator)}` : ''}</p></div><section class="memory-copy"><p class="mm-kicker">THE MOMENT THAT STAYED</p><h2 id="memory-title">${h(item.title)}</h2><p class="memory-date">${h(event.experiencedAt || '日期待补充')}<span>${h(stars(event.rating))}</span></p>
-      ${events.length > 1 ? `<label class="memory-switch-label">每一次相遇<select id="memory-event-switch">${events.map(value => `<option value="${h(value.id)}"${value.id === eventId ? ' selected' : ''}>${h(value.experiencedAt || '日期待补充')} · ${h(stars(value.rating))}</option>`).join('')}</select></label>` : ''}
-      <div class="memory-written"><h3>关于这一次</h3><p>${h(event.comment || '还没有写下短评。')}</p><h3>那天的记忆</h3><p class="memory-own-note">${h(event.memory || '愿意留下的时候，再慢慢写。')}</p></div>
-      ${prefs.quote ? `<blockquote class="memory-quote"><p>${h(prefs.quote)}</p><cite>${h(prefs.quoteSource)}</cite></blockquote>` : ''}
+    $('#memory-content').innerHTML = `<div class="memory-layout"><div class="memory-cover-column">${coverHtml(item, 'memory-cover')}<p>${h(typeName(item))}${item.creator ? ` · ${h(item.creator)}` : ''}</p></div><section class="memory-copy"><h2 id="memory-title">${h(item.title)}</h2><p class="memory-date">${h(event.experiencedAt || '日期待补充')}<span>${h(stars(event.rating))}</span></p>
+      ${events.length > 1 ? `<label class="memory-switch-label">体验记录<select id="memory-event-switch">${events.map(value => `<option value="${h(value.id)}"${value.id === eventId ? ' selected' : ''}>${h(value.experiencedAt || '日期待补充')} · ${h(stars(value.rating))}</option>`).join('')}</select></label>` : ''}
+      ${event.comment || event.memory ? `<div class="memory-written">${event.comment ? `<h3>短评</h3><p>${h(event.comment)}</p>` : ''}${event.memory ? `<h3>记忆</h3><p class="memory-own-note">${h(event.memory)}</p>` : ''}</div>` : ''}
+      ${prefs.quote ? `<blockquote class="memory-quote"><p>${h(prefs.quote)}</p>${prefs.quoteSource ? `<cite>${h(prefs.quoteSource)}</cite>` : ''}</blockquote>` : ''}
       ${(event.originalExperiencedAt || event.dateNote) ? `<details class="memory-date-source"><summary>原始日期与说明</summary><p>${h(event.originalExperiencedAt || '')} ${h(event.dateNote)}</p></details>` : ''}
-      <div class="memory-actions"><button type="button" data-memory-edit class="mm-primary">编辑这次体验</button><button type="button" data-memory-settings>声音、摘句与视频</button></div>
+      <div class="memory-actions"><button type="button" data-memory-edit class="mm-primary">编辑记录</button><button type="button" data-memory-settings>作品设置</button></div>
     </section></div>
-    <section class="memory-video"><div class="memory-video-heading"><h3>留给这部作品的一段影像</h3>${prefs.videoUrl ? `<a href="${h(prefs.videoUrl)}" target="_blank" rel="noopener noreferrer">在B站打开 ↗</a>` : ''}</div>
-    ${prefs.videoUrl ? `<div id="memory-video-slot"><button type="button" class="mm-video-poster" data-memory-play aria-label="播放${h(prefs.videoTitle || item.title)}"><img src="${h(prefs.videoPoster || item.cover)}" alt="${h(prefs.videoPoster ? '视频封面' : '作品封面占位，可在设置中补充视频封面')}" referrerpolicy="no-referrer"><span class="mm-video-play" aria-hidden="true">▶</span><span class="mm-video-caption">${h(prefs.videoTitle || '关联视频')}${prefs.videoPoster ? '' : ' · 作品封面占位'}</span></button></div><p id="memory-video-hint" class="media-source">点击封面播放 · 如平台要求登录或无法播放，可在B站打开。</p>`
-      : '<div class="mm-no-video"><p>把想重温的影像留在这里。</p><button type="button" data-memory-settings>粘贴B站视频链接</button></div>'}</section>`;
+    ${prefs.videoUrl ? `<section class="memory-video"><div class="memory-video-heading"><h3>关联视频</h3><a href="${h(prefs.videoUrl)}" target="_blank" rel="noopener noreferrer">在B站打开 ↗</a></div><div id="memory-video-slot"><button type="button" class="mm-video-poster" data-memory-play aria-label="播放${h(prefs.videoTitle || item.title)}"><img src="${h(prefs.videoPoster || item.cover)}" alt="${h(prefs.videoPoster ? '视频封面' : '作品封面占位')}" referrerpolicy="no-referrer"><span class="mm-video-play" aria-hidden="true">▶</span><span class="mm-video-caption">${h(prefs.videoTitle || '关联视频')}${prefs.videoPoster ? '' : ' · 作品封面占位'}</span></button></div></section>` : ''}`;
   }
   function openMemory(id, source = null) {
     const event = app.store.getEvent(id); if (!event) return;
-    stopPreview(true); floatingQuote.hidden = true; eventId = id; origin = source || document.activeElement;
+    stopPreview(true); eventId = id; origin = source || document.activeElement;
     closingMemory = false; renderMemory(true);
     if (!memory.open) memory.showModal();
     $('#memory-close').focus({preventScroll: true});
@@ -218,27 +205,30 @@ export function installMonthlyUI(app) {
   }
   function loadCandidateOptions(item) {
     const entry = candidates.find(value => value.type === item.type && value.titles.includes(item.title));
-    $('#media-audio-candidate').innerHTML = '<option value="">自行填写或暂不选择</option>' + (entry?.audio || []).map((value,index) => `<option value="${index}">${h(value.title)} · ${h(value.artist || '')}（试听候选）</option>`).join('');
-    $('#media-quote-candidate').innerHTML = '<option value="">自己填写喜欢的句子</option>' + (entry?.quotes || []).map((value,index) => `<option value="${index}">${h(value.text)}</option>`).join('');
+    $('#media-audio-candidate').innerHTML = '<option value="">自行填写</option>' + (entry?.audio || []).map((value,index) => `<option value="${index}">${h(value.title)} · ${h(value.artist || '')}</option>`).join('');
+    $('#media-quote-candidate').innerHTML = '<option value="">自行填写</option>' + (entry?.quotes || []).map((value,index) => `<option value="${index}">${h(value.text)}</option>`).join('');
     return entry;
   }
   function showPoster() {
     const value = $('#media-video-poster').value.trim() || imageValue;
     const preview = $('#media-poster-preview'); preview.hidden = !value;
     if (value) { preview.src = value; preview.referrerPolicy = 'no-referrer'; } else preview.removeAttribute('src');
-    $('#media-poster-status').textContent = imageBusy ? '正在压缩封面…' : value.startsWith('data:') ? '已选择本地封面，会随JSON备份保存' : value ? '已配置封面' : '未配置时使用作品封面占位';
+    $('#media-poster-status').textContent = imageBusy ? '压缩中…' : value.startsWith('data:') ? '已上传' : value ? '已设置' : '';
   }
   function openSettings(itemId) {
     const item = snapshot.items.find(value => value.id === itemId); if (!item) return;
     stopPreview(true); unloadPlayer($('#memory-content')); settingsItemId = itemId; imageGeneration++;
     const prefs = resolvePresentation(item); imageValue = prefs.videoPoster; imageBusy = false;
-    $('#media-settings-title').textContent = `${item.title} · 声音与文字`;
+    $('#media-settings-title').textContent = `${item.title} · 作品设置`;
     $('#media-video-url').value = prefs.videoUrl; $('#media-video-title').value = prefs.videoTitle;
     $('#media-video-poster').value = prefs.videoPoster.startsWith('https://') ? prefs.videoPoster : '';
     $('#media-audio-url').value = prefs.audioUrl;
     $('#media-audio-title').value = prefs.audioTitle; $('#media-quote-text').value = prefs.quote; $('#media-quote-source').value = prefs.quoteSource;
     $('#media-settings-error').textContent = ''; $('#media-audio-source').textContent = ''; $('#media-audio-feedback').textContent = '';
     $('#media-settings-player').hidden = true; $('#media-settings-save').disabled = false;
+    $('#media-video-details').open = Boolean(prefs.videoTitle || prefs.videoPoster);
+    $('#media-audio-details').open = Boolean(prefs.audioTitle);
+    $('#media-quote-details').open = Boolean(prefs.quoteSource);
     loadCandidateOptions(item); showPoster();
     if (!settings.open) settings.showModal();
     $('#media-video-url').focus({preventScroll: true});
@@ -247,6 +237,8 @@ export function installMonthlyUI(app) {
   gallery.addEventListener('cancel', event => { event.preventDefault(); closeGallery(); });
   gallery.addEventListener('close', () => { stopPreview(true); document.body.classList.remove('monthly-open'); });
   $('#monthly-close').addEventListener('click', closeGallery);
+  gallery.querySelector('.mm-actions').insertAdjacentHTML('afterbegin','<button type="button" id="monthly-data" aria-label="我的资料" title="我的资料">⋯</button>');
+  $('#monthly-data').addEventListener('click', () => { closeGallery(); $('#open-data-tools').click(); });
   $('#monthly-sound').addEventListener('click', () => {
     if (audio.enabled) audio.disable(); else audio.enable(); soundButton();
     if (selectedItemId) previewItem(selectedItemId);
@@ -265,6 +257,7 @@ export function installMonthlyUI(app) {
     const group = groups.find(value => value.item.id === selectedItemId);
     if (group) openMemory(group.events[0].id, world.querySelector('.is-selected'));
   });
+  $('#monthly-clear-preview').addEventListener('click', () => { clearSelection(); viewport.focus({preventScroll:true}); });
   world.addEventListener('pointerover', event => {
     if (coarse.matches) return;
     const button = event.target.closest('[data-mm-item]');
@@ -272,7 +265,7 @@ export function installMonthlyUI(app) {
   });
   world.addEventListener('pointerout', event => {
     const button = event.target.closest('[data-mm-item]');
-    if (button && !button.contains(event.relatedTarget) && !event.relatedTarget?.closest('#monthly-floating-quote')) { stopPreview(); $('#monthly-quote').hidden = true; floatingQuote.hidden = true; button.classList.remove('is-selected'); }
+    if (button && !button.contains(event.relatedTarget)) stopPreview();
   });
   world.addEventListener('focusin', event => {
     const button = event.target.closest('[data-mm-item]'); if (button) previewItem(button.dataset.mmItem);
@@ -280,12 +273,12 @@ export function installMonthlyUI(app) {
   world.addEventListener('focusout', event => {
     if (!world.contains(event.relatedTarget)) {
       stopPreview();
-      if (!event.relatedTarget?.closest('#monthly-preview')) { $('#monthly-quote').hidden = true; floatingQuote.hidden = true; }
+      if (!event.relatedTarget?.closest('#monthly-preview')) clearSelection();
     }
   });
   world.addEventListener('click', event => {
     if (event.target.closest('[data-mm-add]')) { closeGallery(); app.openExperience(); return; }
-    if (event.target.closest('[data-mm-import]')) { closeGallery(); app.openCsvImport(); return; }
+    if (event.target.closest('[data-mm-all]')) { app.calendar.types = new Set(['book','movie','music']); app.calendar.render(); return; }
     const button = event.target.closest('[data-mm-item]'); if (!button) return;
     if (coarse.matches && event.detail !== 0) { previewItem(button.dataset.mmItem); return; }
     const group = groups.find(value => value.item.id === button.dataset.mmItem);
@@ -296,6 +289,7 @@ export function installMonthlyUI(app) {
     drag = {id: event.pointerId, x: event.clientX, y: event.clientY, left: viewport.scrollLeft, top: viewport.scrollTop};
     viewport.setPointerCapture(event.pointerId); viewport.classList.add('is-panning');
   });
+  viewport.addEventListener('click', event => { if (!event.target.closest('button')) clearSelection(); });
   viewport.addEventListener('pointermove', event => {
     if (!drag || drag.id !== event.pointerId) return;
     viewport.scrollLeft = drag.left - event.clientX + drag.x; viewport.scrollTop = drag.top - event.clientY + drag.y;
@@ -303,9 +297,6 @@ export function installMonthlyUI(app) {
   const stopDrag = () => { drag = null; viewport.classList.remove('is-panning'); };
   viewport.addEventListener('pointerup', stopDrag); viewport.addEventListener('pointercancel', stopDrag);
   viewport.addEventListener('lostpointercapture', stopDrag);
-  floatingQuote.addEventListener('pointerleave', event=>{
-    if (!event.relatedTarget?.closest('[data-mm-item]')) { floatingQuote.hidden = true; $('#monthly-quote').hidden = true; stopPreview(); }
-  });
   viewport.addEventListener('wheel', event => {
     if (!event.ctrlKey && !event.metaKey) return;
     event.preventDefault(); fitMode = false; setScale(scale * (event.deltaY < 0 ? 1.1 : 1 / 1.1), false);
@@ -335,6 +326,12 @@ export function installMonthlyUI(app) {
   });
 
   const closeSettings = () => settings.close();
+  const revealSetting = field => {
+    const element = $(field);
+    element.closest('details')?.setAttribute('open','');
+    element.focus({preventScroll:true}); element.scrollIntoView({block:'nearest'});
+  };
+  $('#media-settings-form').addEventListener('invalid', event => { event.target.closest('details')?.setAttribute('open',''); }, true);
   $('#media-settings-close').addEventListener('click', closeSettings); $('#media-settings-cancel').addEventListener('click', closeSettings);
   settings.addEventListener('close', () => {
     imageGeneration++; imageBusy = false; stopPreview(true); unloadPlayer($('#media-settings-player'));
@@ -399,14 +396,20 @@ export function installMonthlyUI(app) {
     event.preventDefault(); if (imageBusy) return;
     try {
       const item = snapshot.items.find(value => value.id === settingsItemId); if (!item) throw new Error('作品已不存在');
-      const presentation = normalizePresentation({videoUrl: $('#media-video-url').value, videoTitle: $('#media-video-title').value,
+      const rawPresentation = {videoUrl: $('#media-video-url').value, videoTitle: $('#media-video-title').value,
         videoPoster: $('#media-video-poster').value.trim() || imageValue, audioUrl: $('#media-audio-url').value,
-        audioTitle: $('#media-audio-title').value, quote: $('#media-quote-text').value, quoteSource: $('#media-quote-source').value});
+        audioTitle: $('#media-audio-title').value, quote: $('#media-quote-text').value, quoteSource: $('#media-quote-source').value};
+      const fields = {videoUrl:'#media-video-url',videoTitle:'#media-video-title',videoPoster:'#media-video-poster',audioUrl:'#media-audio-url',audioTitle:'#media-audio-title',quote:'#media-quote-text',quoteSource:'#media-quote-source'};
+      for (const [key, selector] of Object.entries(fields)) {
+        try { normalizePresentation({[key]:rawPresentation[key]}); }
+        catch (error) { revealSetting(selector); throw error; }
+      }
+      const presentation = normalizePresentation(rawPresentation);
       // Check the exact backup size before publishing a new snapshot.
       const proposed = {...snapshot, items: snapshot.items.map(value => value.id === item.id ? new MediaItem({...value,presentation}) : value)};
       app.repository.serialize(proposed);
       app.store.setPresentation(item.id,presentation); settings.close();
-      app.toast(app.storageError ? '作品设置已更新，但本地保存失败，请导出备份' : '已留住这部作品的声音与文字');
+      app.toast(app.storageError ? '作品设置已更新，但本地保存失败，请导出备份' : '已保存');
     } catch (error) { $('#media-settings-error').textContent = error.message; }
   });
 
@@ -428,10 +431,10 @@ export function installMonthlyUI(app) {
   app.openRecord = id => { stopPreview(true); originalOpenRecord(id); };
   const recordDetail = $('#detail');
   if (recordDetail) {
-    recordDetail.insertAdjacentHTML('afterend','<button type="button" id="record-media-settings" class="record-media-settings">为这部作品设置声音、摘句与视频 ↗</button>');
+    recordDetail.insertAdjacentHTML('afterend','<button type="button" id="record-media-settings" class="record-media-settings">作品设置</button>');
     $('#record-media-settings').addEventListener('click', () => { if (app.currentItem) openSettings(app.currentItem.id); });
   }
-  app.calendar.element.querySelector('.calendar-actions').insertAdjacentHTML('afterbegin','<button type="button" id="open-monthly" class="calendar-action">本月回忆 ✧</button>');
+  app.calendar.element.querySelector('.calendar-actions').insertAdjacentHTML('afterbegin','<button type="button" id="open-monthly" class="calendar-action">本月回忆</button>');
   $('#open-monthly').addEventListener('click', openGallery);
 
   fetch('assets/presentation-candidates.json').then(response => response.ok ? response.json() : []).then(data => {

@@ -42,7 +42,7 @@ export class AppController{
     $('#clear-records').addEventListener('click',()=>{if(confirm('清空当前浏览器的收藏和体验？建议先导出备份。')){this.store.replace({items:this.items,records:[],events:[]});$('#data-tools').close();this.toast(this.storageError?'已清空，但本地保存失败':'已清空当前记录');}});
   }
   update(snapshot){
-    this.items=snapshot.items;$('#data-tools-count').textContent=`${snapshot.records.length} 部作品收藏，${snapshot.events.length} 次体验`;
+    this.items=snapshot.items;$('#data-tools-count').textContent=`${snapshot.records.length} 部作品 · ${snapshot.events.length} 次体验`;
     $('#demo-banner').hidden=!snapshot.events.some(event=>event.memory.startsWith('示例｜'));
   }
   render(){this.update(this.store.snapshot());}
@@ -62,7 +62,7 @@ export class AppController{
     this.store.replace(createDemoSnapshot(this.items));this.calendar.setMonth(2026,11);$('#data-tools').close();this.monthly.open();this.toast('已载入明确标记的示例记录');
   }
   async searchTelevision(query,{signal}={}){return this.tvSearch.search(query,{signal});}
-  toast(message){clearTimeout(this.toastTimer);$('#toast').textContent=message;$('#toast').hidden=false;this.toastTimer=setTimeout(()=>$('#toast').hidden=true,4200);}
+  toast(message){clearTimeout(this.toastTimer);$('#toast').textContent=message;$('#toast').hidden=false;this.toastTimer=setTimeout(()=>$('#toast').hidden=true,/失败|错误|请|无法/.test(message)?6000:2200);}
 }
 
 try{

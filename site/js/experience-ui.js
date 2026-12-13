@@ -5,18 +5,18 @@ import {CatalogSearchService,IMDbSearchStrategy,matchLocalItems,saveExperienceSe
 export function installExperienceUI(app){
   document.body.insertAdjacentHTML('beforeend',`
   <dialog id="experience-dialog" class="experience-dialog search-experience-dialog" aria-labelledby="experience-title">
-    <button class="close-button" id="close-experience" aria-label="关闭添加体验">×</button><p class="dialog-eyebrow">FIND A FILM, KEEP A MOMENT</p><h2 id="experience-title">添加一次电影体验</h2>
-    <form id="experience-form"><label class="event-field">搜索电影或剧集<input id="event-item-search" type="search" maxlength="100" autocomplete="off" placeholder="搜索片名，例如：千与千寻"><small>先匹配已有作品；也可以搜索在线片库</small></label>
-      <div class="event-search-actions"><button type="button" id="event-local-search">查找我的收藏</button><button type="button" id="event-online-search" class="primary">在线搜索影片</button></div>
+    <button class="close-button" id="close-experience" aria-label="关闭记录表单">×</button><h2 id="experience-title">添加记录</h2>
+    <form id="experience-form"><label class="event-field">影片<input id="event-item-search" type="search" maxlength="100" autocomplete="off" placeholder="搜索片名"></label>
+      <div class="event-search-actions"><button type="button" id="event-local-search">本地查找</button><button type="button" id="event-online-search" class="primary">在线搜索</button></div>
       <p id="event-search-status" class="search-status" role="status" aria-live="polite"></p><div id="event-search-results" class="event-search-results"></div>
       <div id="event-selected-work" class="event-selected-work" hidden></div>
-      <div class="event-field-row"><label class="event-field">体验日期<input id="event-date" type="date" min="0001-01-01" max="9999-12-31"><small>记不清可以留空，日历会标记为待补充</small></label>
-      <label class="event-field">这一次的评分<select id="event-rating"><option value="0">暂不评分</option><option value="1">★ 1 星</option><option value="2">★★ 2 星</option><option value="3">★★★ 3 星</option><option value="4">★★★★ 4 星</option><option value="5">★★★★★ 5 星</option></select></label></div>
-      <details class="event-date-source"><summary>原始记录日期与说明</summary><label class="event-field">原始记录日期<input id="event-original-date" type="date" min="0001-01-01" max="9999-12-31"></label><label class="event-field">日期说明<textarea id="event-date-note" maxlength="500" rows="2" placeholder="例如：记在日历的日期是顺延日期"></textarea></label></details>
-      <label class="event-field">这一次的短评<textarea id="event-comment" maxlength="500" rows="3" placeholder="关于这次观看的感受，最多500字"></textarea></label>
-      <label class="event-field">那天的记忆<textarea id="event-memory" maxlength="140" rows="2" placeholder="愿意留下的心情、地点或一起度过时光的人"></textarea></label>
-      <label class="event-field">豆瓣个人记录链接（选填）<input id="event-link" type="url" placeholder="https://…douban.com/…"></label><div id="event-douban-link" class="external-link-line"></div>
-      <p id="event-error" class="error" role="alert"></p><div class="dialog-actions"><button type="button" id="remove-event" class="danger-text">删除这次体验</button><button type="submit" id="save-experience" class="primary" disabled>选择影片后保存</button></div>
+      <div class="event-field-row"><label class="event-field">日期（可选）<input id="event-date" type="date" min="0001-01-01" max="9999-12-31"></label>
+      <label class="event-field">评分<select id="event-rating"><option value="0">未评分</option><option value="1">★ 1 星</option><option value="2">★★ 2 星</option><option value="3">★★★ 3 星</option><option value="4">★★★★ 4 星</option><option value="5">★★★★★ 5 星</option></select></label></div>
+      <label class="event-field">短评<textarea id="event-comment" maxlength="500" rows="3"></textarea></label>
+      <label class="event-field">记忆<textarea id="event-memory" maxlength="140" rows="2"></textarea></label>
+      <details class="event-date-source compact-details"><summary>更多信息</summary><label class="event-field">原始日期<input id="event-original-date" type="date" min="0001-01-01" max="9999-12-31"></label><label class="event-field">日期说明<textarea id="event-date-note" maxlength="500" rows="2"></textarea></label>
+      <label class="event-field">豆瓣个人记录链接<input id="event-link" type="url" placeholder="https://…douban.com/…"></label><div id="event-douban-link" class="external-link-line"></div></details>
+      <p id="event-error" class="error" role="alert"></p><div class="dialog-actions"><button type="button" id="remove-event" class="danger-text">删除记录</button><button type="submit" id="save-experience" class="primary" disabled>保存</button></div>
     </form>
   </dialog>`);
 
@@ -30,8 +30,8 @@ export function installExperienceUI(app){
     const image=poster(item.cover,item.title),meta=document.createElement('div'),heading=document.createElement('strong'),details=document.createElement('p');
     heading.textContent=item.title;details.textContent=[typeName(item),item.year||'',item.creator||''].filter(Boolean).join(' · ');
     meta.append(heading,details);$('#event-selected-work').append(image,meta);
-    $('#event-item-search').value=item.title;$('#save-experience').disabled=false;$('#save-experience').textContent=recordId?'保存这次体验':'添加这次体验';
-    $('#event-search-status').textContent=recordId?'正在编辑这次已保存的体验':'已选择影片，可以继续填写这次的经历';clearResults();
+    $('#event-item-search').value=item.title;$('#save-experience').disabled=false;$('#save-experience').textContent='保存';
+    $('#event-search-status').textContent='';clearResults();
     dialog.dataset.selectedId=recordId||item.id;
   }
   function renderSearchResults(items,source){
@@ -51,18 +51,19 @@ export function installExperienceUI(app){
     editingId=old?.id||null;onlyMovies=!id&&!itemId;
     const item=old?getItem(old.itemId):itemId?getItem(itemId):null;
     selectedItem=item||null;dialog.dataset.selectedId='';dialog.dataset.locked=String(Boolean(old));
-    $('#experience-title').textContent=old?'编辑这次电影体验':'添加一次电影体验';
+    $('#experience-title').textContent=old?'编辑记录':'添加记录';
     $('#event-item-search').value=item?.title||query;$('#event-item-search').readOnly=Boolean(old);
     $('#event-local-search').hidden=Boolean(old);$('#event-online-search').hidden=Boolean(old);$('#event-search-status').textContent='';clearResults();
-    $('#event-selected-work').hidden=true;$('#save-experience').disabled=!item;$('#save-experience').textContent=item?'添加这次体验':'选择影片后保存';
+    $('#event-selected-work').hidden=true;$('#save-experience').disabled=!item;$('#save-experience').textContent='保存';
     if(item)selectItem(item,{recordId:old?.id});
     $('#event-date').value=old?.experiencedAt||'';$('#event-rating').value=String(old?.rating||0);
     $('#event-original-date').value=old?.originalExperiencedAt||'';$('#event-date-note').value=old?.dateNote||'';
     $('#event-comment').value=old?.comment||'';$('#event-memory').value=old?.memory||'';$('#event-link').value=old?.doubanRecordUrl||'';
-    dialog.querySelector('.event-date-source').open=Boolean(old?.originalExperiencedAt||old?.dateNote);
+    dialog.querySelector('.event-date-source').open=Boolean(old?.originalExperiencedAt||old?.dateNote||old?.doubanRecordUrl);
     $('#event-error').textContent='';$('#remove-event').hidden=!old;dialog.showModal();
   };
   $('#close-experience').addEventListener('click',()=>dialog.close());
+  $('#experience-form').addEventListener('invalid',event=>{event.target.closest('details')?.setAttribute('open','');},true);
   $('#event-local-search').addEventListener('click',localSearch);$('#event-online-search').addEventListener('click',onlineSearch);
   $('#event-item-search').addEventListener('input',()=>{if(dialog.dataset.locked==='true')return;selectedItem=null;dialog.dataset.selectedId='';$('#event-selected-work').hidden=true;$('#save-experience').disabled=true;$('#event-search-status').textContent='';clearResults();});
   $('#event-item-search').addEventListener('keydown',event=>{if(event.key==='Enter'&&!selectedItem){event.preventDefault();onlineSearch();}});
@@ -78,7 +79,7 @@ export function installExperienceUI(app){
   const resultItems=new Map();
   const originalRender=renderSearchResults;
   function results(items,source){
-    resultItems.clear();const host=$('#event-search-results');host.replaceChildren();$('#event-search-status').textContent=items.length?`${source} · 找到 ${items.length} 部影片`:`${source} · 没有找到匹配影片`;
+    resultItems.clear();const host=$('#event-search-results');host.replaceChildren();$('#event-search-status').textContent=items.length?`${items.length} 部作品`:'未找到作品';
     items.forEach((item,index)=>{resultItems.set(String(index),item);const button=document.createElement('button');button.type='button';button.className='event-search-result';button.dataset.resultIndex=String(index);button.append(poster(item.cover,item.title));const meta=document.createElement('span'),title=document.createElement('strong'),detail=document.createElement('small');title.textContent=item.title;detail.textContent=[item.year||'年份未知',item.creator||typeName(item),item.catalogUrl?.includes('imdb.com')?'IMDb在线资料':'本地作品'].join(' · ');meta.append(title,detail);button.append(meta);host.append(button);});
   }
   // Route both local and online results through the safe DOM renderer.
@@ -88,8 +89,13 @@ export function installExperienceUI(app){
     event.preventDefault();try{
       if(!selectedItem)throw new Error('请先搜索并选择一部影片。');
       const previous=editingId?app.store.getEvent(editingId):null;
-      const raw=new ExperienceEvent({...previous,id:previous?.id,itemId:selectedItem.id,experiencedAt:$('#event-date').value,rating:Number($('#event-rating').value),
-        originalExperiencedAt:$('#event-original-date').value,dateNote:$('#event-date-note').value,comment:$('#event-comment').value,memory:$('#event-memory').value,doubanRecordUrl:$('#event-link').value.trim(),updatedAt:new Date().toISOString()});
+      const values={experiencedAt:$('#event-date').value,rating:Number($('#event-rating').value),originalExperiencedAt:$('#event-original-date').value,dateNote:$('#event-date-note').value,comment:$('#event-comment').value,memory:$('#event-memory').value,doubanRecordUrl:$('#event-link').value.trim()};
+      const fields={experiencedAt:'#event-date',rating:'#event-rating',originalExperiencedAt:'#event-original-date',dateNote:'#event-date-note',comment:'#event-comment',memory:'#event-memory',doubanRecordUrl:'#event-link'};
+      for(const [key,selector] of Object.entries(fields)){
+        try{new ExperienceEvent({itemId:selectedItem.id,[key]:values[key]});}
+        catch(error){const field=$(selector);field.closest('details')?.setAttribute('open','');field.focus({preventScroll:true});field.scrollIntoView({block:'nearest'});throw error;}
+      }
+      const raw=new ExperienceEvent({...previous,...values,id:previous?.id,itemId:selectedItem.id,updatedAt:new Date().toISOString()});
       if(previous)app.store.saveEvent(raw);else{
         const existing=app.store.items.find(value=>value.id===selectedItem.id);
         if(existing)app.store.saveEvent(new ExperienceEvent({...raw,itemId:existing.id}));
@@ -97,7 +103,7 @@ export function installExperienceUI(app){
       }
       app.history.length=0;dialog.close();app.render();
       if(app.view==='calendar')app.monthly.open();
-      app.toast(app.storageError?'体验已保存到当前页面，但本地保存失败，请导出备份':'已保存这次电影体验');
+      app.toast(app.storageError?'体验已保存到当前页面，但本地保存失败，请导出备份':'已保存');
     }catch(error){$('#event-error').textContent=error.message;}
   });
   $('#remove-event').addEventListener('click',()=>{

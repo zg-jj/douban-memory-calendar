@@ -10,3 +10,26 @@ body[data-view="calendar"] .main-column>.demo-banner{margin:0 0 14px}
 .storage-warning{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 18px;padding:13px 16px;background:#fff2e2;border:1px solid #e3c49b;color:#805329;font-size:13px;line-height:1.6}.storage-warning[hidden]{display:none}.storage-warning button{flex-shrink:0;color:#805329;text-decoration:underline;text-underline-offset:4px}
 
 .event-date-source{margin:20px 0;color:#71816b;font-size:12px;border:1px solid #d9dfce;padding:12px;border-radius:3px}.event-date-source summary{cursor:pointer;min-height:24px;line-height:24px}.event-date-source .event-field:last-child{margin-bottom:0}
+
+.compact-details{margin:16px 0;font-size:12px;line-height:1.8;color:#6b806b}
+.compact-details>summary{cursor:pointer;min-height:32px;display:list-item;padding:4px 0}
+.compact-details[open]>summary{margin-bottom:12px}
+.compact-details p{line-height:1.85}
+.event-date-source{padding:10px 14px;background:#f6f7ee}
+.event-search-actions{display:flex;gap:16px;align-items:center}
+.event-search-actions button{padding:9px 13px;font-size:12px}
+.event-search-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.event-search-result{display:flex;gap:12px;padding:10px;border:1px solid #dce3d6;border-radius:4px;text-align:left;background:#f6f7ee;min-width:0}
+.event-search-result img{width:46px;height:65px;object-fit:cover;flex-shrink:0}
+.event-search-result span{min-width:0;overflow-wrap:anywhere}
+.event-search-result strong{display:block;font-size:12px;line-height:1.6}
+.event-search-result small{display:block;font-size:10px;line-height:1.6;color:#84907c;margin-top:5px}
+.event-selected-work{display:flex;gap:16px;align-items:center;padding:12px;background:#f3f5e9;border-radius:4px;margin-top:16px}
+.event-selected-work img{width:50px;height:70px;object-fit:cover}
+.event-selected-work p{font-size:11px;color:#85917e;line-height:1.7;margin-bottom:0}
+.search-status{font-size:12px;color:#7e8d76;line-height:1.7}
+.search-status:empty,.external-link-line:empty{display:none}
+#csv-mapping-details .csv-mapping{margin-top:14px}
+#csv-summary:empty{display:none}
+.csv-dialog .dialog-actions{justify-content:flex-end}
+@media(max-width:520px){.event-search-results{grid-template-columns:1fr}.event-search-actions{gap:10px}}
